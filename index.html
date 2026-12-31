@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caos na Matemática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0b1f; --panel:#1b1638; --line:#3a3266; --text:#f2edff; --muted:#a79fcf;
+    --accent:#8f7bff; --pink:#ff3d81; --teal:#19e3c8; --yellow:#ffd23f; color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.6}
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+
+  /* tela inicial */
+  #inicio{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:32px 20px;text-align:center}
+  h1{font-size:clamp(2.4rem,7vw,5rem);font-weight:800;line-height:1.05;margin:0 0 12px;letter-spacing:-.02em}
+  .barra{width:min(320px,70%);height:6px;border-radius:3px;margin:0 auto 20px;
+    background:linear-gradient(90deg,var(--pink) 0 33.3%,var(--teal) 33.3% 66.6%,var(--yellow) 66.6%)}
+  .sub{font-size:clamp(1rem,2.2vw,1.3rem);color:var(--muted);max-width:44ch;margin:0 auto 40px}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;width:min(1040px,100%)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 20px;
+    display:flex;flex-direction:column;align-items:center;gap:14px;border-top:4px solid var(--cor)}
+  .card h2{font-size:1.25rem;margin:0}
+  .card p{margin:0;color:var(--muted);font-size:.95rem;max-width:30ch}
+  .btn{display:inline-block;text-decoration:none;font-weight:600;background:var(--cor);color:#120c33;
+    border-radius:8px;padding:10px 28px}
+  .btn:hover{filter:brightness(1.12)}
+
+  /* seções dos jogos */
+  section.jogo{padding:72px 16px 24px;border-top:1px solid var(--line)}
+  .texto{max-width:68ch;margin:0 auto 28px}
+  .texto h2{font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 12px;line-height:1.15}
+  .texto h2::after{content:"";display:block;width:72px;height:5px;border-radius:3px;background:var(--cor);margin-top:12px}
+  .texto h3{font-size:1.3rem;margin:0 0 10px}
+  .texto p{margin:0 0 14px}
+  .moldura{width:min(1280px,100%);margin:0 auto;height:clamp(500px,82vh,900px);border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;background:var(--bg)}
+  .moldura iframe{width:100%;height:100%;border:0;display:block}
+  .extra{padding:48px 0 56px}
+  .formula{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cor);border-radius:10px;
+    padding:12px 16px;margin:0 0 14px}
+  .formula b{display:block;margin-bottom:4px}
+  .formula code{display:block;font-family:"Cambria Math",Georgia,serif;font-size:1.1rem;color:var(--text);overflow-x:auto}
+
+  #informacoes-projeto{position:absolute;top:16px;right:16px;z-index:6;font:inherit;font-size:.82rem;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}
+  #informacoes-projeto:hover{background:#352c66}
+  #modal-projeto{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,16,.78)}
+  #modal-projeto.aberto{display:flex}
+  #modal-projeto .janela{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:left;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+  #modal-projeto h2{font-size:1.35rem;margin:0 0 14px}
+  #modal-projeto p{margin:0 0 10px;color:var(--muted)}
+  #modal-projeto strong{color:var(--text)}
+  #modal-projeto .fechar{display:block;margin:18px 0 0 auto;font:inherit;font-weight:600;color:#120c33;background:var(--accent);border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+  #voltar{position:fixed;top:12px;right:12px;z-index:5;font:inherit;font-weight:600;color:var(--text);
+    background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;display:none}
+  #voltar.on{display:block}
+  #voltar:hover{background:#352c66}
+
+  @media (max-width:820px){
+    #informacoes-projeto{top:10px;right:10px;font-size:.76rem;padding:6px 9px}
+    .cards{grid-template-columns:1fr;gap:14px}
+    .card{padding:16px}
+    .sub{margin-bottom:24px}
+  }
+</style>
+</head>
+<body>
+<button id="voltar" type="button">Voltar ao início</button>
+<div id="modal-projeto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-projeto">
+  <div class="janela">
+    <h2 id="titulo-modal-projeto">Informações sobre o projeto</h2>
+    <p><strong>Autor:</strong> Enzo Oliva Pizoni</p>
+    <p><strong>Data de criação:</strong> 31 de dezembro de 2026</p>
+    <p><strong>Desenvolvimento:</strong> Projeto feito com a ajuda do Claude e do ChatGPT.</p>
+    <button class="fechar" id="fechar-modal-projeto" type="button">Fechar</button>
+  </div>
+</div>
+
+<header id="inicio">
+  <button id="informacoes-projeto" type="button" aria-haspopup="dialog" aria-controls="modal-projeto">Informações sobre o projeto</button>
+  <h1>Caos na Matemática</h1>
+  <div class="barra" aria-hidden="true"></div>
+  <p class="sub">Três experiências que mostram como regras simples podem produzir resultados matemáticos surpreendentes.</p>
+  <div class="cards">
+    <div class="card" style="--cor:var(--pink)">
+      <h2>Triângulo de Sierpiński</h2>
+      <a class="btn" href="#triangulo">Jogar</a>
+      <p>Sorteie um canto, ande até a metade do caminho e repita. Do puro acaso nasce uma figura perfeita.</p>
+    </div>
+    <div class="card" style="--cor:var(--yellow)">
+      <h2>Formiga de Langton</h2>
+      <a class="btn" href="#formiga">Jogar</a>
+      <p>Duas regras, nenhum plano. Veja uma bagunça aleatória ganhar padrão e virar uma estrada.</p>
+    </div>
+    <div class="card" style="--cor:var(--teal)">
+      <h2>Conjectura de Collatz</h2>
+      <a class="btn" href="#conjectura">Jogar</a>
+      <p>A conjectura afirma que todo número positivo chega ao ciclo 4, 2, 1. Será que conseguimos provar?</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="jogo" id="triangulo" style="--cor:var(--pink)">
+  <div class="texto">
+    <h2>Triângulo de Sierpiński</h2>
+    <p>O triângulo aparece na tela. Clique em qualquer lugar para escolher o ponto inicial. A cada passo, o jogo sorteia um dos três vértices, marca o ponto médio entre a posição atual e esse vértice e continua a partir do novo ponto. A distribuição dos pontos se aproxima do Triângulo de Sierpiński: um padrão fractal que surge de escolhas aleatórias.</p>
+    <p>O seu clique define só o ponto inicial. No painel, você controla a velocidade, o tamanho e a cor dos pontos, e pode mostrar a linha e o cálculo de cada passo.</p>
+  </div>
+  <div class="moldura"><iframe title="Jogo do triângulo de Sierpiński" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+&lt;title&gt;Jogo do caos: triângulo de Sierpiński&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{--bg:#0e0b1f;--panel:#1b1638;--line:#3a3266;--text:#f2edff;--muted:#a79fcf;--a:#ff3d81;--b:#19e3c8;--c:#ffd23f;--accent:#8f7bff;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:&quot;Bricolage Grotesque&quot;,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#top{cursor:crosshair}
+#panel{position:fixed;left:16px;top:16px;width:280px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h1{font-size:1.15rem;font-weight:800;margin:0 0 4px}.hint{color:var(--muted);font-size:.85rem;margin:0 0 14px;line-height:1.4}.row{display:flex;gap:8px;margin-bottom:14px}
+button{flex:1;font:inherit;font-weight:600;color:var(--text);background:#2a2350;border:1px solid var(--line);border-radius:8px;padding:9px 6px;cursor:pointer}button:hover{background:#352c66}button.primary{background:var(--accent);border-color:var(--accent);color:#120c33}button.primary:hover{background:#a493ff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}label{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:4px}label output{color:var(--muted);font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:0 0 14px;accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:.88rem}.check input{accent-color:var(--accent);width:18px;height:18px;margin:0}.colorrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;font-size:.88rem}input[type=color]{width:44px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+#count{font-size:1.6rem;font-weight:800;font-variant-numeric:tabular-nums;margin:0}#countlabel{color:var(--muted);font-size:.8rem;margin:0 0 10px}#calc{font-size:.8rem;color:var(--muted);line-height:1.5;min-height:3.6em;font-variant-numeric:tabular-nums;margin:0}
+#toggle{position:fixed;left:16px;top:16px;display:none;width:auto;padding:8px 12px;z-index:3}body.hidden #panel{display:none}body.hidden #toggle{display:block}.hidebtn{flex:none;width:auto;padding:4px 8px;font-size:.78rem;margin-left:auto}.head{display:flex;align-items:flex-start;gap:8px}
+@media(max-width:760px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:46%}#toggle{left:8px;top:auto;bottom:8px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;
+&lt;div id=&quot;stage&quot;&gt;&lt;canvas id=&quot;pts&quot;&gt;&lt;/canvas&gt;&lt;canvas id=&quot;top&quot; aria-label=&quot;Área do jogo. Clique para escolher o ponto inicial.&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;button id=&quot;toggle&quot; type=&quot;button&quot;&gt;Mostrar painel&lt;/button&gt;
+&lt;section id=&quot;panel&quot; aria-label=&quot;Configurações&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;h1&gt;Jogo do caos&lt;/h1&gt;&lt;button class=&quot;hidebtn&quot; id=&quot;hide&quot; type=&quot;button&quot;&gt;Esconder&lt;/button&gt;&lt;/div&gt;
+&lt;p class=&quot;hint&quot; id=&quot;hint&quot;&gt;Clique em qualquer lugar da tela para escolher o ponto inicial e começar.&lt;/p&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;start&quot; type=&quot;button&quot;&gt;Iniciar&lt;/button&gt;&lt;button id=&quot;stop&quot; type=&quot;button&quot;&gt;Parar&lt;/button&gt;&lt;button id=&quot;clear&quot; type=&quot;button&quot;&gt;Limpar&lt;/button&gt;&lt;/div&gt;
+&lt;label for=&quot;speed&quot;&gt;Velocidade &lt;output id=&quot;speedOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;speed&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;
+&lt;label for=&quot;size&quot;&gt;Tamanho do ponto &lt;output id=&quot;sizeOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;size&quot; min=&quot;0.5&quot; max=&quot;8&quot; step=&quot;0.5&quot; value=&quot;1.5&quot;&gt;
+&lt;div class=&quot;colorrow&quot;&gt;&lt;span&gt;Cor dos pontos&lt;/span&gt;&lt;input type=&quot;color&quot; id=&quot;color&quot; value=&quot;#fff3d6&quot; aria-label=&quot;Cor dos pontos&quot;&gt;&lt;/div&gt;
+&lt;div class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;showLine&quot;&gt;&lt;label for=&quot;showLine&quot; style=&quot;margin:0&quot;&gt;Mostrar a linha e o cálculo&lt;/label&gt;&lt;/div&gt;
+&lt;p id=&quot;count&quot;&gt;0&lt;/p&gt;&lt;p id=&quot;countlabel&quot;&gt;pontos marcados&lt;/p&gt;&lt;p id=&quot;calc&quot;&gt;&lt;/p&gt;&lt;/section&gt;
+&lt;script&gt;
+(function(){
+ const $=id=&gt;document.getElementById(id),pts=$(&#x27;pts&#x27;),top=$(&#x27;top&#x27;),pctx=pts.getContext(&#x27;2d&#x27;),tctx=top.getContext(&#x27;2d&#x27;);
+ const COLORS=[&#x27;#ff3d81&#x27;,&#x27;#19e3c8&#x27;,&#x27;#ffd23f&#x27;],NAMES=[&#x27;A&#x27;,&#x27;B&#x27;,&#x27;C&#x27;];
+ let W=0,H=0,dpr=1,V=[],cur=null,prev=null,chosen=-1,count=0,running=false,last=0,acc=0;
+ function speed(){return Math.round(Math.pow(5000,+$(&#x27;speed&#x27;).value/100))}
+ function vertices(){const wide=W&gt;760,left=wide&amp;&amp;!document.body.classList.contains(&#x27;hidden&#x27;)?312:0,bottom=!wide&amp;&amp;!document.body.classList.contains(&#x27;hidden&#x27;)?$(&#x27;panel&#x27;).offsetHeight+16:0,aw=W-left-24,ah=H-bottom-24,s=Math.min(aw,ah/.866),cx=left+12+aw/2,h=s*.866,topY=(ah-h)/2+12;return [[cx,topY],[cx-s/2,topY+h],[cx+s/2,topY+h]]}
+ function affine(oldV,newV){const [o0,o1,o2]=oldV,[n0,n1,n2]=newV,ox1=o1[0]-o0[0],oy1=o1[1]-o0[1],ox2=o2[0]-o0[0],oy2=o2[1]-o0[1],nx1=n1[0]-n0[0],ny1=n1[1]-n0[1],nx2=n2[0]-n0[0],ny2=n2[1]-n0[1],det=ox1*oy2-ox2*oy1;
+  const a=(nx1*oy2-nx2*oy1)/det,c=(-nx1*ox2+nx2*ox1)/det,b=(ny1*oy2-ny2*oy1)/det,d=(-ny1*ox2+ny2*ox1)/det,e=n0[0]-a*o0[0]-c*o0[1],f=n0[1]-b*o0[0]-d*o0[1];return {a,b,c,d,e,f,map:p=&gt;[a*p[0]+c*p[1]+e,b*p[0]+d*p[1]+f]}}
+ function layout(){
+  const oldW=W,oldV=V.map(p=&gt;p.slice()),oldCur=cur&amp;&amp;cur.slice(),oldPrev=prev&amp;&amp;prev.slice(),had=V.length===3&amp;&amp;pts.width&gt;0;
+  let oldCanvas=null;if(had&amp;&amp;count&gt;0){oldCanvas=document.createElement(&#x27;canvas&#x27;);oldCanvas.width=pts.width;oldCanvas.height=pts.height;oldCanvas.getContext(&#x27;2d&#x27;).drawImage(pts,0,0)}
+  dpr=window.devicePixelRatio||1;W=window.innerWidth;H=window.innerHeight;[pts,top].forEach(c=&gt;{c.width=W*dpr;c.height=H*dpr});pctx.setTransform(dpr,0,0,dpr,0,0);tctx.setTransform(dpr,0,0,dpr,0,0);V=vertices();
+  if(oldCanvas){const m=affine(oldV,V);cur=oldCur?m.map(oldCur):null;prev=oldPrev?m.map(oldPrev):null;pctx.setTransform(dpr*m.a,dpr*m.b,dpr*m.c,dpr*m.d,dpr*m.e,dpr*m.f);pctx.drawImage(oldCanvas,0,0,oldW,H);pctx.setTransform(dpr,0,0,dpr,0,0)}
+  drawTop();
+ }
+ function ring(p,r,col){if(!p)return;tctx.strokeStyle=col;tctx.lineWidth=2;tctx.beginPath();tctx.arc(p[0],p[1],r,0,Math.PI*2);tctx.stroke()}
+ function drawTop(){tctx.clearRect(0,0,W,H);tctx.lineWidth=3;tctx.lineCap=&#x27;round&#x27;;for(let i=0;i&lt;3;i++){const j=(i+1)%3,g=tctx.createLinearGradient(V[i][0],V[i][1],V[j][0],V[j][1]);g.addColorStop(0,COLORS[i]);g.addColorStop(1,COLORS[j]);tctx.strokeStyle=g;tctx.beginPath();tctx.moveTo(V[i][0],V[i][1]);tctx.lineTo(V[j][0],V[j][1]);tctx.stroke()}
+  tctx.font=&#x27;700 15px &quot;Bricolage Grotesque&quot;,system-ui,sans-serif&#x27;;tctx.textAlign=&#x27;center&#x27;;tctx.textBaseline=&#x27;middle&#x27;;for(let i=0;i&lt;3;i++){tctx.fillStyle=COLORS[i];tctx.beginPath();tctx.arc(V[i][0],V[i][1],9,0,Math.PI*2);tctx.fill();tctx.fillStyle=&#x27;#120c33&#x27;;tctx.fillText(NAMES[i],V[i][0],V[i][1]+.5)}
+  if($(&#x27;showLine&#x27;).checked&amp;&amp;prev&amp;&amp;chosen&gt;=0){tctx.save();tctx.strokeStyle=COLORS[chosen];tctx.lineWidth=1.5;tctx.setLineDash([6,5]);tctx.beginPath();tctx.moveTo(prev[0],prev[1]);tctx.lineTo(V[chosen][0],V[chosen][1]);tctx.stroke();tctx.restore();ring(prev,6,&#x27;#fff&#x27;);ring(cur,8,COLORS[chosen])}else if(cur&amp;&amp;count===0)ring(cur,7,&#x27;#fff&#x27;)}
+ function dot(p){pctx.fillStyle=$(&#x27;color&#x27;).value;pctx.beginPath();pctx.arc(p[0],p[1],+$(&#x27;size&#x27;).value/2,0,Math.PI*2);pctx.fill()}
+ function step(){const i=Math.floor(Math.random()*3);prev=cur;chosen=i;cur=[(cur[0]+V[i][0])/2,(cur[1]+V[i][1])/2];dot(cur);count++}
+ function frame(t){if(running){const dt=Math.min(100,t-last)/1000;last=t;acc+=dt*speed();let n=Math.min(Math.floor(acc),20000);acc-=n;for(let k=0;k&lt;n;k++)step();drawTop();$(&#x27;count&#x27;).textContent=count.toLocaleString(&#x27;pt-BR&#x27;);if($(&#x27;showLine&#x27;).checked&amp;&amp;prev){const f=v=&gt;Math.round(v);$(&#x27;calc&#x27;).textContent=`Sorteou o vértice ${NAMES[chosen]} (${f(V[chosen][0])}, ${f(V[chosen][1])}). Ponto anterior (${f(prev[0])}, ${f(prev[1])}). Novo ponto: metade do caminho até o vértice (${f(cur[0])}, ${f(cur[1])}).`}else $(&#x27;calc&#x27;).textContent=&#x27;&#x27;;requestAnimationFrame(frame)}}
+ function start(){if(!cur){$(&#x27;hint&#x27;).textContent=&#x27;Primeiro clique na tela para escolher o ponto inicial.&#x27;;return}if(running)return;running=true;last=performance.now();acc=0;$(&#x27;hint&#x27;).textContent=&#x27;A construção continua. Redimensionar a janela ou esconder o painel não apaga os pontos.&#x27;;requestAnimationFrame(frame)}
+ function stop(){running=false}
+ function clearAll(){running=false;count=0;cur=prev=null;chosen=-1;pctx.clearRect(0,0,W,H);$(&#x27;count&#x27;).textContent=&#x27;0&#x27;;$(&#x27;calc&#x27;).textContent=&#x27;&#x27;;$(&#x27;hint&#x27;).textContent=&#x27;Clique em qualquer lugar da tela para escolher o ponto inicial e começar.&#x27;;drawTop()}
+ top.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{cur=[e.clientX,e.clientY];prev=null;chosen=-1;if(!running){drawTop();start()}else drawTop()});
+ $(&#x27;start&#x27;).onclick=start;$(&#x27;stop&#x27;).onclick=stop;$(&#x27;clear&#x27;).onclick=clearAll;$(&#x27;showLine&#x27;).onchange=drawTop;
+ $(&#x27;speed&#x27;).oninput=()=&gt;$(&#x27;speedOut&#x27;).textContent=speed().toLocaleString(&#x27;pt-BR&#x27;)+&#x27; pontos/s&#x27;;$(&#x27;size&#x27;).oninput=()=&gt;$(&#x27;sizeOut&#x27;).textContent=$(&#x27;size&#x27;).value+&#x27; px&#x27;;
+ $(&#x27;hide&#x27;).onclick=()=&gt;{document.body.classList.add(&#x27;hidden&#x27;);layout()};$(&#x27;toggle&#x27;).onclick=()=&gt;{document.body.classList.remove(&#x27;hidden&#x27;);layout()};let rt;window.addEventListener(&#x27;resize&#x27;,()=&gt;{clearTimeout(rt);rt=setTimeout(layout,120)});
+ $(&#x27;speed&#x27;).oninput();$(&#x27;size&#x27;).oninput();layout();
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+  <div class="texto extra">
+    <h3>Por trás da figura</h3>
+    <div class="formula"><b>A regra</b><code>P<sub>n+1</sub> = ( P<sub>n</sub> + V ) / 2, com V sorteado entre A, B e C</code>Em coordenadas: x' = (x + v<sub>x</sub>) / 2 e y' = (y + v<sub>y</sub>) / 2.</div>
+    <div class="formula"><b>Por que a influência do ponto inicial diminui</b><code>P<sub>n</sub> = P<sub>0</sub>/2<sup>n</sup> + V<sub>1</sub>/2<sup>n</sup> + V<sub>2</sub>/2<sup>n−1</sup> + ⋯ + V<sub>n</sub>/2</code>Se duas trajetórias usam exatamente a mesma sequência de vértices, a distância entre seus pontos cai pela metade a cada passo. Portanto, a influência da posição inicial diminui exponencialmente, mas não existe um número fixo de passos que garanta a entrada no triângulo para qualquer ponto inicial.</div>
+    <div class="formula"><b>Três funções, um atrator</b><code>f<sub>A</sub>(P) = (P + A)/2 &nbsp; f<sub>B</sub>(P) = (P + B)/2 &nbsp; f<sub>C</sub>(P) = (P + C)/2</code>As três funções são contrações. O atrator é o único conjunto compacto não vazio K que satisfaz K = f<sub>A</sub>(K) ∪ f<sub>B</sub>(K) ∪ f<sub>C</sub>(K). O jogo do caos escolhe uma dessas funções a cada passo; a construção recursiva aplica as três partes do sistema em cada etapa. Os dois métodos aproximam o mesmo fractal.</div>
+    <div class="formula"><b>Cortando o triângulo</b><code>etapa n: 3<sup>n</sup> triângulos, lado (1/2)<sup>n</sup>, área (3/4)<sup>n</sup> da original</code>Se você tirar o triângulo do meio, de novo e de novo, a área total tende a zero, mas a figura nunca desaparece.</div>
+    <div class="formula"><b>Dimensão</b><code>d = log 3 / log 2 ≈ 1,585</code>Maior que uma linha (1) e menor que uma superfície (2). Por isso é um fractal.</div>
+    <div class="formula"><b>A história do triângulo</b>A figura que hoje leva o nome de Wacław Sierpiński (1882–1969) nasceu dos estudos do matemático polonês sobre conjuntos e construções geométricas. Sua pesquisa também abrangia teoria dos conjuntos, teoria dos números e topologia. Ao estudar estruturas definidas por processos repetidos, Sierpiński ajudou a revelar um exemplo marcante de autossimilaridade, propriedade que mais tarde se tornaria central no estudo dos fractais.</div>
+    <p>Curiosidade: ao marcar os coeficientes ímpares do triângulo de Pascal, linha após linha, aparece um padrão que se aproxima do Triângulo de Sierpiński. Wacław Sierpiński publicou em 1915 um trabalho sobre uma curva com ramificações em todos os pontos, historicamente associado à construção dessa família de formas. Em 1916, publicou outro trabalho relacionado a curvas cantoriana.</p>
+  </div>
+</section>
+
+<section class="jogo" id="formiga" style="--cor:var(--yellow)">
+  <div class="texto">
+    <h2>Formiga de Langton</h2>
+    <p>Uma formiga anda em uma grade infinita de quadrados brancos e pretos. Em uma casa branca, vira 90° à direita; em uma casa preta, vira 90° à esquerda. Em seguida, inverte a cor da casa em que estava e avança uma posição. É só isso.</p>
+    <p>Clique em qualquer lugar para colocar a formiga, escolha sua direção no painel e aperte Iniciar. A grade não dá a volta nas bordas: as coordenadas continuam para além da área visível. Use a rodinha para dar zoom e arraste para mover a câmera. Você também pode acompanhar a formiga automaticamente e executar um passo por vez.</p>
+  </div>
+  <div class="moldura"><iframe id="langton-game-frame" title="Jogo da formiga de Langton" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Formiga de Langton&lt;/title&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{--bg:#0e0b1f;--panel:#1b1638;--line:#3a3266;--text:#f2edff;--muted:#a79fcf;--accent:#8f7bff;--c:#ffd23f;color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:&quot;Bricolage Grotesque&quot;,system-ui,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#panel{position:fixed;left:16px;top:16px;width:280px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}h1{font-size:1.15rem;font-weight:800;margin:0 0 4px}.hint{color:var(--muted);font-size:.85rem;margin:0 0 14px;line-height:1.4}.row{display:flex;gap:8px;margin-bottom:12px}button{flex:1;font:inherit;font-weight:600;color:var(--text);background:#2a2350;border:1px solid var(--line);border-radius:8px;padding:9px 6px;cursor:pointer}button:hover{background:#352c66}button.primary{background:var(--accent);border-color:var(--accent);color:#120c33}button.primary:hover{background:#a493ff}button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+label{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:4px}label output{color:var(--muted);font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:0 0 12px;accent-color:var(--accent)}.dirline{font-size:.88rem;margin:0 0 6px}.dirline span{color:var(--muted)}.check{display:flex;align-items:center;gap:8px;margin:4px 0 12px;font-size:.88rem}.check input{accent-color:var(--accent);width:18px;height:18px;margin:0}
+#count{font-size:1.55rem;font-weight:800;font-variant-numeric:tabular-nums;margin:0}#countlabel{color:var(--muted);font-size:.8rem;margin:0 0 7px}.stat{font-size:.78rem;color:var(--muted);margin:0 0 4px;overflow-wrap:anywhere}.stat strong{color:var(--text);font-weight:600}#toggle{position:fixed;left:16px;top:16px;display:none;width:auto;padding:8px 12px;z-index:3}body.hidden #panel{display:none}body.hidden #toggle{display:block}.hidebtn{flex:none;width:auto;padding:4px 8px;font-size:.78rem;margin-left:auto}.head{display:flex;align-items:flex-start;gap:8px}@media(max-width:760px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:48%}#toggle{left:8px;top:auto;bottom:8px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;cv&quot; aria-label=&quot;Grade infinita da formiga de Langton. Clique para posicionar, arraste para mover a câmera e use a rodinha para zoom.&quot;&gt;&lt;/canvas&gt;&lt;button id=&quot;toggle&quot; type=&quot;button&quot;&gt;Mostrar painel&lt;/button&gt;
+&lt;section id=&quot;panel&quot; aria-label=&quot;Configurações&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;h1&gt;Formiga de Langton&lt;/h1&gt;&lt;button class=&quot;hidebtn&quot; id=&quot;hide&quot; type=&quot;button&quot;&gt;Esconder&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;hint&quot; id=&quot;hint&quot;&gt;Clique em qualquer posição para colocar a formiga. Arraste para mover a câmera e use a rodinha para dar zoom.&lt;/p&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;start&quot; type=&quot;button&quot;&gt;Iniciar&lt;/button&gt;&lt;button id=&quot;stop&quot; type=&quot;button&quot;&gt;Parar&lt;/button&gt;&lt;button id=&quot;one&quot; type=&quot;button&quot;&gt;Um passo&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;clear&quot; type=&quot;button&quot;&gt;Limpar&lt;/button&gt;&lt;/div&gt;
+&lt;p class=&quot;dirline&quot;&gt;Direção: &lt;span id=&quot;dirName&quot;&gt;sem formiga&lt;/span&gt;&lt;/p&gt;&lt;div class=&quot;row&quot;&gt;&lt;button id=&quot;left&quot; type=&quot;button&quot;&gt;↶ Girar à esquerda&lt;/button&gt;&lt;button id=&quot;right&quot; type=&quot;button&quot;&gt;Girar à direita ↷&lt;/button&gt;&lt;/div&gt;
+&lt;label for=&quot;speed&quot;&gt;Velocidade &lt;output id=&quot;speedOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;speed&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;50&quot;&gt;&lt;div class=&quot;check&quot;&gt;&lt;input type=&quot;checkbox&quot; id=&quot;follow&quot;&gt;&lt;label for=&quot;follow&quot; style=&quot;margin:0&quot;&gt;Acompanhar a formiga automaticamente&lt;/label&gt;&lt;/div&gt;
+&lt;p id=&quot;count&quot;&gt;0&lt;/p&gt;&lt;p id=&quot;countlabel&quot;&gt;passos realizados&lt;/p&gt;&lt;p class=&quot;stat&quot;&gt;Posição X: &lt;strong id=&quot;posX&quot;&gt;—&lt;/strong&gt; · Posição Y: &lt;strong id=&quot;posY&quot;&gt;—&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;stat&quot;&gt;Casas pretas: &lt;strong id=&quot;blackCount&quot;&gt;0&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;stat&quot; id=&quot;highwayStatus&quot;&gt;Rodovia: ainda não detectada&lt;/p&gt;&lt;p class=&quot;stat&quot; id=&quot;zoomInfo&quot;&gt;&lt;/p&gt;&lt;/section&gt;
+&lt;script&gt;
+(function(){
+ const $=id=&gt;document.getElementById(id),cv=$(&#x27;cv&#x27;),ctx=cv.getContext(&#x27;2d&#x27;),CHUNK=64,CHUNK_B=64n,DX=[0,1,0,-1],DY=[-1,0,1,0],DIRS=[&#x27;para cima&#x27;,&#x27;para a direita&#x27;,&#x27;para baixo&#x27;,&#x27;para a esquerda&#x27;],ZMIN=.25,ZMAX=80;
+ const chunks=new Map();let W=0,H=0,dpr=1,leftCell=0n,topCell=0n,xOffset=0,yOffset=0,z=24,ant=null,count=0,blackTotal=0,running=false,last=0,acc=0,dirty=true,turns=[],snapshots=[],highwayDetected=false;
+ const EXPANDING_SPIRAL_ROWS=[&quot;................XX..XX........................................................&quot;,&quot;...........XX..X..XXXXX.......................................................&quot;,&quot;......XX..X..X..X...XX.X..............................................XX......&quot;,&quot;.....X..X..X...X...X.X.XX..............................................XX.....&quot;,&quot;....XXX...X...XX..XX.X.X.X..........................................X.XX.X....&quot;,&quot;....X.XXXXX..X...X...XX..XX........................................XX.X..X....&quot;,&quot;................XX..XXX..X.X......XX..XX..XX..XX..XX..XX..XX..XX..X.X.X.X.....&quot;,&quot;......XXXXXX...X...X..X.X..XX.X.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.XX.X.......&quot;,&quot;.......X.XXXXX....XX..XX...X.X.X..XX..XX..XX..XX..XX..XX..XX..XX...XX.XX.X....&quot;,&quot;........X........X...X.X..X..XX....................................XX.....X...&quot;,&quot;.........X..........XX.X.X...XXX...................................X......X...&quot;,&quot;.........X.........X........X......................................X..........&quot;,&quot;........XXX...........XXX..X..................................................&quot;,&quot;........XXX..........X..X.X...............................................X...&quot;,&quot;.........X..............XX.................................................X..&quot;,&quot;.........X.............X...................................................X..&quot;,&quot;........XXX...................................................................&quot;,&quot;........XXX...................................................................&quot;,&quot;.........X.................................................................X..&quot;,&quot;.........X................................................................X.X.&quot;,&quot;........XXX.................................................................X.&quot;,&quot;........XXX.............................................................X..X..&quot;,&quot;.........X...............................................................X....&quot;,&quot;.........X............................................................X..XX.X.&quot;,&quot;........XXX............................................................X...X.X&quot;,&quot;........XXX.........................................................X..XX....X&quot;,&quot;.........X...........................................................X...X..X.&quot;,&quot;.........X........................................................X..XX..XX.X.&quot;,&quot;........XXX........................................................X...X...XXX&quot;,&quot;........XXX.....................................................X..XX..XXXXXXX&quot;,&quot;.........X.......................................................X...XXXX...X.&quot;,&quot;.........X....................................................X..X.XXX...XXX..&quot;,&quot;........XXX....................................................XXX....X...X...&quot;,&quot;........XXX....................................................X...X...XXX....&quot;,&quot;.........X......................................................X...X...X.....&quot;,&quot;.........X.......................................................X...XXX......&quot;,&quot;........XXX.......................................................X...X.......&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.........X.........................................................XX.........&quot;,&quot;.........X.........................................................XX.........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;.........X..........................................................X.........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.........XX.........................................................X.........&quot;,&quot;.........XX.........................................................X.........&quot;,&quot;........XXX........................................................XXX........&quot;,&quot;.......X...X.......................................................XXX........&quot;,&quot;......XXX...X.......................................................X.........&quot;,&quot;.....X...X...X......................................................X.........&quot;,&quot;....XXX...X...X....................................................XXX........&quot;,&quot;...X...X....XXX....................................................XXX........&quot;,&quot;..XXX...XXX.X..X....................................................X.........&quot;,&quot;.X...XXXX...X.......................................................X.........&quot;,&quot;XXXXXXX..XX..X.....................................................XXX........&quot;,&quot;XXX...X...X........................................................XXX........&quot;,&quot;.X.XX..XX..X........................................................X.........&quot;,&quot;.X..X...X...........................................................X.........&quot;,&quot;X....XX..X.........................................................XXX........&quot;,&quot;X.X...X............................................................XXX........&quot;,&quot;.X.XX..X..............................................X.............X.........&quot;,&quot;....X...............................................XX..............X.........&quot;,&quot;..X..X..X..........................................X.X..X..........XXX........&quot;,&quot;.X......X.........................................X..XXX...........XXX........&quot;,&quot;.X.X...XX........................................X........X.........X.........&quot;,&quot;..X.XX.XX...XX..XX..XX..XX..XX..XX..XX..XX..XXXXX...X.X.XX..........X.........&quot;,&quot;.....X.XX.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..X..X.X...X........X........&quot;,&quot;...X.X.X.X..XX..XX..XX..XX..XX..XX..XX..XX..XX..X.X...XX..XX....XXXXX.X.......&quot;,&quot;..X..X.XX........................................XX..X.X..X...X...XXXXXX......&quot;,&quot;..X.XX.X..........................................X.X..XXX..XX................&quot;,&quot;...XX..............................................XX..XX...X...X..XXXXX.X....&quot;,&quot;....XX..............................................X.X.X.XX..XX...X...XXX....&quot;,&quot;.....................................................XX.X.X...X...X..X..X.....&quot;,&quot;......................................................X.XX...X..X..X..XX......&quot;,&quot;.......................................................XXXXX..X..XX...........&quot;,&quot;........................................................XX..XX................&quot;];
+ function speed(){return Math.round(Math.pow(100000,+$(&#x27;speed&#x27;).value/100))}
+ function key(cx,cy){return cx.toString()+&#x27;,&#x27;+cy.toString()}
+ function floorDiv(a,b){let q=a/b,r=a%b;if(r!==0n&amp;&amp;a&lt;0n)q--;return q}
+ function locate(x,y){const cx=floorDiv(x,CHUNK_B),cy=floorDiv(y,CHUNK_B),lx=Number(x-cx*CHUNK_B),ly=Number(y-cy*CHUNK_B);return {cx,cy,index:ly*CHUNK+lx}}
+ function ensureChunk(cx,cy){const k=key(cx,cy);let c=chunks.get(k);if(!c){c={cells:new Uint8Array(CHUNK*CHUNK),count:0,canvas:document.createElement(&#x27;canvas&#x27;),ctx:null,dirty:true};c.canvas.width=c.canvas.height=CHUNK;c.ctx=c.canvas.getContext(&#x27;2d&#x27;);chunks.set(k,c)}return c}
+ function isBlack(x,y){const p=locate(x,y),c=chunks.get(key(p.cx,p.cy));return !!(c&amp;&amp;c.cells[p.index])}
+ function setBlack(x,y,value){const p=locate(x,y),k=key(p.cx,p.cy);let c=chunks.get(k);if(!c&amp;&amp;!value)return;if(!c)c=ensureChunk(p.cx,p.cy);const old=c.cells[p.index];if(old===Number(value))return;c.cells[p.index]=Number(value);c.count+=value?1:-1;blackTotal+=value?1:-1;c.dirty=true;if(c.count===0)chunks.delete(k)}
+ function renderChunk(c){if(!c.dirty)return;const im=c.ctx.createImageData(CHUNK,CHUNK),data=im.data;for(let i=0;i&lt;c.cells.length;i++){const j=i*4,v=c.cells[i]?138:255;data[j]=v;data[j+1]=v;data[j+2]=v;data[j+3]=255}c.ctx.putImageData(im,0,0);c.dirty=false}
+ function normalizeCamera(){const sx=Math.floor(xOffset/z),sy=Math.floor(yOffset/z);leftCell-=BigInt(sx);topCell-=BigInt(sy);xOffset-=sx*z;yOffset-=sy*z}
+ function centerOnAnt(){if(!ant)return;const nx=Math.floor(W/(2*z)),ny=Math.floor(H/(2*z));leftCell=ant.x-BigInt(nx);topCell=ant.y-BigInt(ny);xOffset=W/2-nx*z;yOffset=H/2-ny*z;normalizeCamera()}
+ function resize(){const oldW=W,oldH=H;dpr=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;if(oldW){xOffset+=(W-oldW)/2;yOffset+=(H-oldH)/2;normalizeCamera()}dirty=true}
+ function zoomAt(cx,cy,f){const rx=(cx-xOffset)/z,ry=(cy-yOffset)/z,ix=Math.floor(rx),iy=Math.floor(ry),fx=rx-ix,fy=ry-iy,anchorX=leftCell+BigInt(ix),anchorY=topCell+BigInt(iy),nz=Math.min(ZMAX,Math.max(ZMIN,z*f));leftCell=anchorX;topCell=anchorY;z=nz;xOffset=cx-fx*z;yOffset=cy-fy*z;normalizeCamera();dirty=true}
+ function visibleBounds(){const minIX=Math.floor(-xOffset/z),maxIX=Math.ceil((W-xOffset)/z),minIY=Math.floor(-yOffset/z),maxIY=Math.ceil((H-yOffset)/z);return {minIX,maxIX,minIY,maxIY,startX:leftCell+BigInt(minIX),endX:leftCell+BigInt(maxIX),startY:topCell+BigInt(minIY),endY:topCell+BigInt(maxIY)}}
+ function drawGrid(b){if(z&lt;4||(b.maxIX-b.minIX)*(b.maxIY-b.minIY)&gt;45000)return;ctx.strokeStyle=&#x27;#000&#x27;;ctx.lineWidth=1;ctx.beginPath();for(let i=b.minIX;i&lt;=b.maxIX;i++){const x=Math.round(xOffset+i*z)+.5;ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let j=b.minIY;j&lt;=b.maxIY;j++){const y=Math.round(yOffset+j*z)+.5;ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+ function drawAnt(){const dx=ant.x-leftCell,dy=ant.y-topCell,limX=BigInt(Math.ceil(W/z)+2),limY=BigInt(Math.ceil(H/z)+2);if(dx&lt; -2n||dx&gt;limX||dy&lt; -2n||dy&gt;limY)return;const x=xOffset+(Number(dx)+.5)*z,y=yOffset+(Number(dy)+.5)*z;ctx.save();ctx.translate(x,y);ctx.fillStyle=&#x27;#7a4a21&#x27;;ctx.fillRect(-z/2,-z/2,z,z);ctx.strokeStyle=&#x27;#000&#x27;;ctx.lineWidth=1;ctx.strokeRect(-z/2+.5,-z/2+.5,Math.max(0,z-1),Math.max(0,z-1));if(z&gt;=8){ctx.rotate(ant.d*Math.PI/2);const a=z*.3;ctx.fillStyle=&#x27;#ffe9c9&#x27;;ctx.beginPath();ctx.moveTo(0,-a);ctx.lineTo(a*.8,a*.7);ctx.lineTo(-a*.8,a*.7);ctx.closePath();ctx.fill()}ctx.restore()}
+ function draw(){if($(&#x27;follow&#x27;).checked&amp;&amp;ant)centerOnAnt();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=&#x27;#fff&#x27;;ctx.fillRect(0,0,W,H);const b=visibleBounds(),cx0=floorDiv(b.startX,CHUNK_B),cx1=floorDiv(b.endX,CHUNK_B),cy0=floorDiv(b.startY,CHUNK_B),cy1=floorDiv(b.endY,CHUNK_B),nx=Number(cx1-cx0)+1,ny=Number(cy1-cy0)+1;ctx.imageSmoothingEnabled=false;for(let iy=0;iy&lt;ny;iy++){const cy=cy0+BigInt(iy),worldY=cy*CHUNK_B,py=yOffset+Number(worldY-topCell)*z;for(let ix=0;ix&lt;nx;ix++){const cx=cx0+BigInt(ix),c=chunks.get(key(cx,cy));if(!c)continue;renderChunk(c);const worldX=cx*CHUNK_B,px=xOffset+Number(worldX-leftCell)*z;ctx.drawImage(c.canvas,px,py,CHUNK*z,CHUNK*z)}}drawGrid(b);if(ant)drawAnt();$(&#x27;zoomInfo&#x27;).textContent=&#x27;Zoom: &#x27;+(z&lt;10?z.toFixed(2):Math.round(z))+&#x27; px por casa&#x27;;dirty=false}
+ function updateStats(){$(&#x27;count&#x27;).textContent=count.toLocaleString(&#x27;pt-BR&#x27;);$(&#x27;blackCount&#x27;).textContent=blackTotal.toLocaleString(&#x27;pt-BR&#x27;);$(&#x27;posX&#x27;).textContent=ant?new Intl.NumberFormat(&#x27;pt-BR&#x27;).format(ant.x):&#x27;—&#x27;;$(&#x27;posY&#x27;).textContent=ant?new Intl.NumberFormat(&#x27;pt-BR&#x27;).format(-ant.y):&#x27;—&#x27;;$(&#x27;dirName&#x27;).textContent=ant?DIRS[ant.d]:&#x27;sem formiga&#x27;}
+ function clearHistory(){turns=[];snapshots=ant?[{step:count,x:ant.x,y:ant.y,d:ant.d}]:[];highwayDetected=false;$(&#x27;highwayStatus&#x27;).textContent=&#x27;Rodovia: ainda não detectada&#x27;}
+  function loadExpandingSpiralCase(){
+   running=false;chunks.clear();blackTotal=0;count=0;ant=null;clearHistory();
+   for(let r=0;r&lt;EXPANDING_SPIRAL_ROWS.length;r++){
+    const row=EXPANDING_SPIRAL_ROWS[r];
+    for(let c=0;c&lt;row.length;c++)if(row[c]===&#x27;X&#x27;)setBlack(BigInt(c-38),BigInt(r-46),true);
+   }
+   ant={x:-8n,y:-40n,d:0};count=0;clearHistory();snapshots=[{step:0,x:ant.x,y:ant.y,d:ant.d}];
+   $(&#x27;follow&#x27;).checked=false;
+   const leftSpace=W&gt;760?304:8,availableW=Math.max(120,W-leftSpace-20),availableH=Math.max(120,H-(W&lt;=760?Math.min($(&#x27;panel&#x27;).offsetHeight+20, H*.48):20));
+   z=Math.max(1.5,Math.min(8,availableW/78,availableH/86));
+   leftCell=-38n;topCell=-46n;
+   xOffset=leftSpace+(availableW-78*z)/2;
+   yOffset=(H-availableH)/2+(availableH-86*z)/2;
+   normalizeCamera();
+   $(&#x27;hint&#x27;).textContent=&#x27;Configuração especial carregada: 741 casas pretas. A formiga está em (-8, 40), voltada para o norte. Aperte Iniciar para observar a espiral quadrada.&#x27;;
+   updateStats();dirty=true;draw();
+   return {blackSquares:blackTotal,x:&#x27;-8&#x27;,y:&#x27;40&#x27;,direction:&#x27;north&#x27;,rows:86,columns:78};
+  }
+  window.loadExpandingSpiralCase=loadExpandingSpiralCase;
+ function testHighway(){if(highwayDetected||count%104!==0||turns.length&lt;416||snapshots.length&lt;5)return;const h=turns.slice(-416);for(let i=0;i&lt;104;i++)if(!(h[i]===h[i+104]&amp;&amp;h[i]===h[i+208]&amp;&amp;h[i]===h[i+312]))return;const p=snapshots.slice(-5),ds=[];for(let i=0;i&lt;4;i++)ds.push([p[i+1].x-p[i].x,p[i+1].y-p[i].y,p[i+1].d]);if(!ds.every(d=&gt;d[0]===ds[0][0]&amp;&amp;d[1]===ds[0][1]&amp;&amp;d[2]===ds[0][2]))return;if(!([-2n,2n].includes(ds[0][0])&amp;&amp;[-2n,2n].includes(ds[0][1])))return;highwayDetected=true;$(&#x27;highwayStatus&#x27;).textContent=&#x27;Rodovia detectada: período de 104 passos, deslocamento (&#x27;+ds[0][0]+&#x27;, &#x27;+ds[0][1]+&#x27;) por ciclo.&#x27;;$(&#x27;hint&#x27;).textContent=&#x27;Padrão periódico compatível com a rodovia clássica detectado computacionalmente após &#x27;+count.toLocaleString(&#x27;pt-BR&#x27;)+&#x27; passos.&#x27;}
+ function stepOne(){if(!ant){$(&#x27;hint&#x27;).textContent=&#x27;Primeiro clique em um ponto da grade para colocar a formiga.&#x27;;return false}const black=isBlack(ant.x,ant.y);if(black){ant.d=(ant.d+3)&amp;3;turns.push(-1)}else{ant.d=(ant.d+1)&amp;3;turns.push(1)}if(turns.length&gt;416)turns.shift();setBlack(ant.x,ant.y,!black);ant.x+=BigInt(DX[ant.d]);ant.y+=BigInt(DY[ant.d]);count++;if(count%104===0){snapshots.push({step:count,x:ant.x,y:ant.y,d:ant.d});if(snapshots.length&gt;5)snapshots.shift();testHighway()}return true}
+ function runBatch(n){for(let i=0;i&lt;n;i++){if(!stepOne())break}}
+ function place(sx,sy){const ix=Math.floor((sx-xOffset)/z),iy=Math.floor((sy-yOffset)/z);running=false;ant={x:leftCell+BigInt(ix),y:topCell+BigInt(iy),d:ant?ant.d:0};count=0;clearHistory();snapshots=[{step:0,x:ant.x,y:ant.y,d:ant.d}];$(&#x27;hint&#x27;).textContent=&#x27;Formiga posicionada. Ajuste a direção e aperte Iniciar ou Um passo. As casas já pintadas foram preservadas.&#x27;;updateStats();dirty=true}
+ function turn(k){if(!ant)return;ant.d=(ant.d+k+4)&amp;3;updateStats();dirty=true}
+ function start(){if(!ant){$(&#x27;hint&#x27;).textContent=&#x27;Primeiro clique em qualquer ponto para colocar a formiga.&#x27;;return}if(running)return;running=true;last=performance.now();acc=0;$(&#x27;hint&#x27;).textContent=&#x27;Simulação em execução na grade infinita: as coordenadas são inteiras de precisão arbitrária.&#x27;}
+ function clearAll(){running=false;chunks.clear();blackTotal=0;count=0;ant=null;clearHistory();$(&#x27;hint&#x27;).textContent=&#x27;Grade limpa. Clique em qualquer posição para colocar a formiga.&#x27;;updateStats();dirty=true}
+ function loop(t){if(running){const dt=Math.min(100,t-last)/1000;last=t;acc=Math.min(150000,acc+dt*speed());const n=Math.min(50000,Math.floor(acc));acc-=n;if(n){runBatch(n);updateStats();dirty=true}}if(dirty)draw();requestAnimationFrame(loop)}
+ const pointers=new Map();let startPt=null,moved=false,lastDist=0;const distance=()=&gt;{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ cv.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){startPt={x:e.clientX,y:e.clientY};moved=false}else{moved=true;lastDist=distance()}});
+ cv.addEventListener(&#x27;pointermove&#x27;,e=&gt;{const p=pointers.get(e.pointerId);if(!p)return;const ax=p.x,ay=p.y;p.x=e.clientX;p.y=e.clientY;if(pointers.size===1){if(!moved&amp;&amp;Math.hypot(p.x-startPt.x,p.y-startPt.y)&gt;5){moved=true;cv.style.cursor=&#x27;grabbing&#x27;;if($(&#x27;follow&#x27;).checked)$(&#x27;follow&#x27;).checked=false}if(moved){xOffset+=p.x-ax;yOffset+=p.y-ay;normalizeCamera();dirty=true}}else if(pointers.size===2){const [a,b]=[...pointers.values()],d=distance();if(lastDist&gt;0)zoomAt((a.x+b.x)/2,(a.y+b.y)/2,d/lastDist);lastDist=d}});
+ function endPointer(e){if(!pointers.has(e.pointerId))return;if(e.type===&#x27;pointerup&#x27;&amp;&amp;pointers.size===1&amp;&amp;!moved)place(e.clientX,e.clientY);pointers.delete(e.pointerId);cv.style.cursor=&#x27;crosshair&#x27;}cv.addEventListener(&#x27;pointerup&#x27;,endPointer);cv.addEventListener(&#x27;pointercancel&#x27;,endPointer);
+ cv.addEventListener(&#x27;wheel&#x27;,e=&gt;{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))},{passive:false});
+ $(&#x27;start&#x27;).onclick=start;$(&#x27;stop&#x27;).onclick=()=&gt;{running=false};$(&#x27;one&#x27;).onclick=()=&gt;{running=false;stepOne();updateStats();dirty=true};$(&#x27;clear&#x27;).onclick=clearAll;$(&#x27;left&#x27;).onclick=()=&gt;turn(-1);$(&#x27;right&#x27;).onclick=()=&gt;turn(1);$(&#x27;speed&#x27;).oninput=()=&gt;$(&#x27;speedOut&#x27;).textContent=speed().toLocaleString(&#x27;pt-BR&#x27;)+&#x27; passos/s&#x27;;$(&#x27;follow&#x27;).onchange=()=&gt;{if($(&#x27;follow&#x27;).checked)centerOnAnt();dirty=true};$(&#x27;hide&#x27;).onclick=()=&gt;{document.body.classList.add(&#x27;hidden&#x27;);dirty=true};$(&#x27;toggle&#x27;).onclick=()=&gt;{document.body.classList.remove(&#x27;hidden&#x27;);dirty=true};window.addEventListener(&#x27;resize&#x27;,resize);
+ resize();const nx=Math.floor(W/(2*z)),ny=Math.floor(H/(2*z));leftCell=-BigInt(nx);topCell=-BigInt(ny);xOffset=W/2-nx*z;yOffset=H/2-ny*z;$(&#x27;speed&#x27;).oninput();updateStats();requestAnimationFrame(loop);
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+  <div class="texto extra">
+    <h3>A história da formiga</h3>
+    <p>Em 1986, Christopher G. Langton publicou o artigo <em>Studying Artificial Life with Cellular Automata</em>, no qual estudou autômatos celulares e formas de vida artificial. A formiga de Langton tornou-se um exemplo conhecido de como regras locais simples podem gerar comportamentos complexos.</p>
+    <p>Na grade inicialmente toda branca, o começo da trajetória apresenta padrões relativamente simétricos. Depois, por aproximadamente 10 mil passos, o caminho parece irregular. Em seguida, a formiga passa a repetir um bloco de 104 movimentos: cada bloco desloca a formiga duas casas horizontalmente e duas verticalmente, formando uma faixa diagonal chamada <em>rodovia</em>. Esse comportamento está estabelecido para a configuração clássica toda branca, não para toda configuração inicial possível.</p>
+    <p>Em 1992, L. A. Bunimovich e S. E. Troubetzkoy provaram que, com qualquer configuração inicial finita de casas pretas, a trajetória não fica confinada a uma região limitada. Isso não significa que toda trajetória forme a rodovia clássica. Em 2002, A. Gajardo, A. Moreira e E. Goles demonstraram como a trajetória de uma única formiga pode calcular circuitos booleanos, e relacionaram isso à capacidade computacional universal do sistema.</p>
+    <div class="formula"><b>Uma descoberta recente: a rodovia não é universal</b>Em 19 de dezembro de 2026, Benjamin Gundersen divulgou a pré-publicação <em>Langton’s Ant Need Not Build a Highway</em>. Ela descreve uma configuração inicial com 741 casas pretas em que a formiga percorre uma espiral quadrada crescente, sem que sua sequência de curvas se torne periódica. O resultado contradiz a chamada conjectura da rodovia, que previa que toda configuração com um número finito de casas pretas acabaria produzindo a rodovia clássica. O trabalho informa que a demonstração foi formalizada em Lean 4 e que agentes de IA tiveram papel central na descoberta e na prova. Trata-se de uma pré-publicação; a página deve identificá-la como tal, e não como artigo já revisado por pares.</div>
+    <p>O caso especial tem uma configuração exata: <strong>741 casas pretas</strong> no tabuleiro inicial, com a formiga começando na posição <strong>(-8, 40)</strong>, voltada para o <strong>norte</strong>. Nessa configuração, ela não constrói a rodovia diagonal clássica: percorre uma espiral quadrada crescente. O tabuleiro publicado tem 86 linhas e 78 colunas; todas as casas fora dele começam brancas.</p>
+    <button type="button" class="btn" id="testar-espiral" style="--cor:var(--yellow);font:inherit;font-weight:600;border:0;cursor:pointer">Colocar esse caso à prova</button>
+  </div> </section>
+
+<section class="jogo" id="conjectura" style="--cor:var(--teal)">
+  <div class="texto">
+    <h2>Conjectura de Collatz</h2>
+    <p>Escolha um número inteiro positivo. Se ele for par, divida por 2. Se for ímpar, multiplique por 3 e some 1. Repita com o resultado, de novo e de novo.</p>
+    <p>O gráfico mostra o caminho do número, e o painel mostra o número atual, o pico máximo e os passos. Com o mouse sobre o gráfico, a rodinha dá zoom e arrastar move a vista; dois cliques ajustam tudo de volta. Fora do gráfico, a rodinha rola a página.</p>
+  </div>
+  <div class="moldura"><iframe title="Jogo da conjectura de Collatz" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;pt-BR&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Conjectura de Collatz&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;&lt;link href=&quot;https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+:root{--bg:#0e0b1f;--panel:#1b1638;--line:#3a3266;--text:#f2edff;--muted:#a79fcf;--accent:#8f7bff;--c:#ffd23f;color-scheme:dark}*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:&quot;Bricolage Grotesque&quot;,system-ui,sans-serif;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+#panel{position:fixed;left:16px;top:16px;width:292px;max-height:calc(100% - 32px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}h1{font-size:1.15rem;font-weight:800;margin:0 0 4px}.hint{color:var(--muted);font-size:.85rem;margin:0 0 14px;line-height:1.4}.row{display:flex;gap:8px;margin-bottom:12px}button{flex:1;font:inherit;font-weight:600;color:var(--text);background:#2a2350;border:1px solid var(--line);border-radius:8px;padding:9px 6px;cursor:pointer}button:hover{background:#352c66}button.primary{background:var(--accent);border-color:var(--accent);color:#120c33}button.primary:hover{background:#a493ff}button:focus-visible,input:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+label{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:4px}label output{color:var(--muted);font-size:.78rem}input[type=range]{width:100%;margin:0 0 12px;accent-color:var(--accent)}input[type=text]{width:100%;font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;color:var(--text);background:#120e2b;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:12px}input:disabled{opacity:.55}
+.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px;font-size:.82rem;color:var(--muted)}.stat strong{color:var(--text);font-size:1rem;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:right}.stat.cur strong{font-size:1.25rem;color:#19e3c8}.stat.peak strong{color:#ff3d81}#cycleBtn{display:none;margin-top:8px}#toggle{position:fixed;left:16px;top:16px;display:none;width:auto;padding:8px 12px;z-index:3}body.hidden #panel{display:none}body.hidden #toggle{display:block}.hidebtn{flex:none;width:auto;padding:4px 8px;font-size:.78rem;margin-left:auto}.head{display:flex;align-items:flex-start;gap:8px}
+@media(max-width:760px){#panel{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:48%}#toggle{left:8px;top:auto;bottom:8px}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;canvas id=&quot;cv&quot; aria-label=&quot;Gráfico logarítmico da sequência de Collatz. Use a rodinha para dar zoom e arraste para mover.&quot;&gt;&lt;/canvas&gt;
+&lt;button id=&quot;toggle&quot; type=&quot;button&quot;&gt;Mostrar painel&lt;/button&gt;&lt;section id=&quot;panel&quot; aria-label=&quot;Configurações&quot;&gt;&lt;div class=&quot;head&quot;&gt;&lt;h1&gt;Conjectura de Collatz&lt;/h1&gt;&lt;button class=&quot;hidebtn&quot; id=&quot;hide&quot; type=&quot;button&quot;&gt;Esconder&lt;/button&gt;&lt;/div&gt;
+&lt;p class=&quot;hint&quot; id=&quot;hint&quot;&gt;Par: divide por 2. Ímpar: multiplica por 3 e soma 1. O gráfico usa escala logarítmica para acomodar valores grandes.&lt;/p&gt;
+&lt;label for=&quot;num&quot;&gt;Número inicial &lt;output&gt;inteiro positivo&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;text&quot; id=&quot;num&quot; value=&quot;27&quot; inputmode=&quot;numeric&quot; maxlength=&quot;500&quot; autocomplete=&quot;off&quot; spellcheck=&quot;false&quot;&gt;
+&lt;div class=&quot;row&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;start&quot; type=&quot;button&quot;&gt;Iniciar&lt;/button&gt;&lt;button id=&quot;stop&quot; type=&quot;button&quot;&gt;Parar&lt;/button&gt;&lt;button id=&quot;clear&quot; type=&quot;button&quot;&gt;Limpar&lt;/button&gt;&lt;/div&gt;&lt;label for=&quot;speed&quot;&gt;Velocidade &lt;output id=&quot;speedOut&quot;&gt;&lt;/output&gt;&lt;/label&gt;&lt;input type=&quot;range&quot; id=&quot;speed&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;40&quot;&gt;
+&lt;p class=&quot;stat cur&quot;&gt;&lt;span&gt;Número atual&lt;/span&gt;&lt;strong id=&quot;cur&quot;&gt;—&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;stat peak&quot;&gt;&lt;span&gt;Pico máximo&lt;/span&gt;&lt;strong id=&quot;peak&quot;&gt;—&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;stat&quot;&gt;&lt;span&gt;Passos até o primeiro 1&lt;/span&gt;&lt;strong id=&quot;steps&quot;&gt;0&lt;/strong&gt;&lt;/p&gt;&lt;p class=&quot;stat&quot; id=&quot;cycleStat&quot; style=&quot;display:none&quot;&gt;&lt;span&gt;Passos no ciclo observado&lt;/span&gt;&lt;strong id=&quot;cycleSteps&quot;&gt;0&lt;/strong&gt;&lt;/p&gt;&lt;button id=&quot;cycleBtn&quot; type=&quot;button&quot;&gt;Observar ciclo 4 → 2 → 1&lt;/button&gt;
+&lt;/section&gt;
+&lt;script&gt;
+(function(){
+ const $=id=&gt;document.getElementById(id),cv=$(&#x27;cv&#x27;),ctx=cv.getContext(&#x27;2d&#x27;),MAXSTEPS=2000000,MAXDIGITS=500;
+ let W=0,H=0,dpr=1,vals=[],cur=0n,peak=0n,peakStep=0,stepsToOne=null,cycleSteps=0,oneReached=false,cycleMode=false,running=false,started=false,last=0,acc=0,autoFit=true,x0=0,x1=10,y0=0,y1=1,pl=90,pr=20,pt=20,pb=40,pw=100,ph=100,dirty=true;
+ const full=new Intl.NumberFormat(&#x27;pt-BR&#x27;);
+ function speed(){return Math.round(Math.pow(500,+$(&#x27;speed&#x27;).value/100))}
+ function fmt(v){return full.format(v)}
+ function log10BigInt(v){const s=v.toString();if(s.length&lt;=15)return Math.log10(Number(s));const k=15;return (s.length-k)+Math.log10(Number(s.slice(0,k)))}
+ function geometry(){const hidden=document.body.classList.contains(&#x27;hidden&#x27;),wide=W&gt;760;pl=(wide&amp;&amp;!hidden?312:12)+62;pr=20;pt=20;pb=38+(!wide&amp;&amp;!hidden?$(&#x27;panel&#x27;).offsetHeight+12:0);pw=Math.max(60,W-pl-pr);ph=Math.max(60,H-pt-pb)}
+ function resize(){dpr=window.devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;geometry();dirty=true}
+ function computeAuto(){x0=-1;x1=Math.max(10,vals.length-1)*1.04;y0=-0.5;y1=Math.max(1,log10BigInt(peak)*1.12+.12)}
+ function niceStep(span,target){const raw=span/target,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m&lt;1.5?1:m&lt;3?2:m&lt;7?5:10)*p}
+ const sx=x=&gt;pl+(x-x0)/(x1-x0)*pw,sy=y=&gt;pt+ph-(y-y0)/(y1-y0)*ph;
+ function powerLabel(k){if(k&lt;0)return &#x27;10^&#x27;+k;if(k&lt;=15)return fmt(10n**BigInt(k));return &#x27;10^&#x27;+k}
+ function draw(){if(autoFit)computeAuto();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=&#x27;#0e0b1f&#x27;;ctx.fillRect(0,0,W,H);ctx.font=&#x27;12px &quot;Bricolage Grotesque&quot;,system-ui,sans-serif&#x27;;ctx.strokeStyle=&#x27;#2a2350&#x27;;ctx.lineWidth=1;ctx.fillStyle=&#x27;#a79fcf&#x27;;ctx.textAlign=&#x27;right&#x27;;ctx.textBaseline=&#x27;middle&#x27;;const ystep=Math.max(1,Math.ceil((y1-y0)/Math.max(1,ph/48)));ctx.beginPath();let yTicks=0;for(let e=Math.ceil(y0/ystep)*ystep;e&lt;=y1+1e-9&amp;&amp;yTicks&lt;64;e+=ystep,yTicks++){const y=Math.round(sy(e))+.5;ctx.moveTo(pl,y);ctx.lineTo(pl+pw,y)}ctx.stroke();yTicks=0;for(let e=Math.ceil(y0/ystep)*ystep;e&lt;=y1+1e-9&amp;&amp;yTicks&lt;64;e+=ystep,yTicks++)ctx.fillText(powerLabel(e),pl-8,sy(e));
+  ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;top&#x27;;const xs=Math.max(1,niceStep(x1-x0,pw/90));ctx.beginPath();let xTicks=0;for(let v=Math.ceil(x0/xs)*xs;v&lt;=x1+1e-9&amp;&amp;xTicks&lt;120;v+=xs,xTicks++){const x=Math.round(sx(v))+.5;ctx.moveTo(x,pt);ctx.lineTo(x,pt+ph)}ctx.stroke();xTicks=0;for(let v=Math.ceil(x0/xs)*xs;v&lt;=x1+1e-9&amp;&amp;xTicks&lt;120;v+=xs,xTicks++)ctx.fillText(fmt(BigInt(Math.round(v))),sx(v),pt+ph+8);ctx.textAlign=&#x27;right&#x27;;ctx.fillText(&#x27;passos&#x27;,pl+pw,pt+ph+22);ctx.strokeStyle=&#x27;#5b4fa0&#x27;;ctx.beginPath();ctx.moveTo(pl+.5,pt);ctx.lineTo(pl+.5,pt+ph);ctx.lineTo(pl+pw,pt+ph);ctx.stroke();ctx.save();ctx.beginPath();ctx.rect(pl,pt,pw,ph);ctx.clip();
+  if(!vals.length){ctx.fillStyle=&#x27;#a79fcf&#x27;;ctx.textAlign=&#x27;center&#x27;;ctx.textBaseline=&#x27;middle&#x27;;ctx.font=&#x27;600 15px &quot;Bricolage Grotesque&quot;,system-ui,sans-serif&#x27;;ctx.fillText(&#x27;Escolha um inteiro positivo e aperte Iniciar&#x27;,pl+pw/2,pt+ph/2)}else{const i0=Math.max(0,Math.floor(x0)-1),i1=Math.min(vals.length-1,Math.ceil(x1)+1),stride=Math.max(1,Math.floor((i1-i0)/Math.max(1,pw*2)));ctx.strokeStyle=&#x27;#19e3c8&#x27;;ctx.lineWidth=2;ctx.lineJoin=&#x27;round&#x27;;ctx.beginPath();let first=true;for(let i=i0;i&lt;=i1;i+=stride){const x=sx(i),y=sy(log10BigInt(vals[i]));if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y)}if(i1&gt;i0&amp;&amp;((i1-i0)%stride)!==0){const x=sx(i1),y=sy(log10BigInt(vals[i1]));ctx.lineTo(x,y)}ctx.stroke();const py=sy(log10BigInt(peak)),px=sx(peakStep);ctx.fillStyle=&#x27;#ff3d81&#x27;;ctx.strokeStyle=&#x27;#fff&#x27;;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle=&#x27;#ff8fb5&#x27;;ctx.textAlign=&#x27;right&#x27;;ctx.textBaseline=&#x27;bottom&#x27;;ctx.font=&#x27;600 13px &quot;Bricolage Grotesque&quot;,system-ui,sans-serif&#x27;;ctx.fillText(&#x27;Pico: &#x27;+fmt(peak),pl+pw-8,py-6);ctx.fillStyle=&#x27;#ffd23f&#x27;;ctx.strokeStyle=&#x27;#120c33&#x27;;ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx(vals.length-1),sy(log10BigInt(cur)),6,0,Math.PI*2);ctx.fill();ctx.stroke()}
+  ctx.restore();dirty=false}
+ function updateStats(){$(&#x27;cur&#x27;).textContent=vals.length?fmt(cur):&#x27;—&#x27;;$(&#x27;peak&#x27;).textContent=vals.length?fmt(peak):&#x27;—&#x27;;$(&#x27;steps&#x27;).textContent=stepsToOne===null?(vals.length? &#x27;ainda não chegou&#x27;: &#x27;0&#x27;):fmt(BigInt(stepsToOne));$(&#x27;cycleStat&#x27;).style.display=cycleMode?&#x27;flex&#x27;:&#x27;none&#x27;;$(&#x27;cycleSteps&#x27;).textContent=fmt(BigInt(cycleSteps));$(&#x27;cycleBtn&#x27;).style.display=oneReached&amp;&amp;!cycleMode?&#x27;block&#x27;:&#x27;none&#x27;}
+ function complete(){oneReached=true;stepsToOne=vals.length-1;running=false;cycleMode=false;$(&#x27;hint&#x27;).textContent=&#x27;A sequência chegou ao primeiro 1 após &#x27;+stepsToOne.toLocaleString(&#x27;pt-BR&#x27;)+&#x27; passos. Isso confirma este exemplo, não a conjectura para todos os inteiros positivos.&#x27;;updateStats()}
+ function begin(n){vals=[n];cur=peak=n;peakStep=0;stepsToOne=null;cycleSteps=0;oneReached=n===1n;cycleMode=false;started=true;running=false;$(&#x27;num&#x27;).disabled=true;if(oneReached){stepsToOne=0;$(&#x27;hint&#x27;).textContent=&#x27;O número inicial já é 1. A primeira chegada ocorreu no passo zero.&#x27;}else $(&#x27;hint&#x27;).textContent=&#x27;Sequência em andamento. Cada transição conta como um passo.&#x27;;updateStats();dirty=true}
+ function step(){if(vals.length&gt;=MAXSTEPS+1){running=false;$(&#x27;hint&#x27;).textContent=&#x27;Limite de 2 milhões de valores armazenados atingido.&#x27;;return}cur=cur%2n===0n?cur/2n:3n*cur+1n;vals.push(cur);if(cur&gt;peak){peak=cur;peakStep=vals.length-1}if(cycleMode)cycleSteps++;if(!oneReached&amp;&amp;cur===1n)complete()}
+ function start(){if(running)return;if(!started){const raw=$(&#x27;num&#x27;).value.trim();if(!/^\d+$/.test(raw)||raw.length&gt;MAXDIGITS||/^0+$/.test(raw)){$(&#x27;hint&#x27;).textContent=&#x27;Digite um inteiro positivo, sem sinal ou separador, com até 500 algarismos.&#x27;;return}begin(BigInt(raw))}if(oneReached&amp;&amp;!cycleMode){updateStats();return}if(vals.length&gt;=MAXSTEPS+1){$(&#x27;hint&#x27;).textContent=&#x27;Limite de 2 milhões de valores armazenados atingido.&#x27;;return}running=true;last=performance.now();acc=0}
+ function startCycle(){if(!oneReached||cycleMode)return;cycleMode=true;running=true;last=performance.now();acc=0;$(&#x27;hint&#x27;).textContent=&#x27;Observando separadamente o ciclo 4 → 2 → 1. A contagem de passos até a primeira chegada ao 1 permanece registrada.&#x27;;updateStats()}
+ function clearAll(){running=false;started=false;vals=[];cur=peak=0n;peakStep=0;stepsToOne=null;cycleSteps=0;oneReached=false;cycleMode=false;autoFit=true;$(&#x27;num&#x27;).disabled=false;updateStats();dirty=true;$(&#x27;hint&#x27;).textContent=&#x27;Digite um inteiro positivo e aperte Iniciar.&#x27;}
+ function loop(t){if(running){const dt=Math.min(100,t-last)/1000;last=t;acc+=dt*speed();const n=Math.min(3000,Math.floor(acc));acc-=n;if(n){for(let k=0;k&lt;n&amp;&amp;running;k++)step();updateStats();dirty=true}}if(dirty)draw();requestAnimationFrame(loop)}
+ function manual(){if(autoFit){computeAuto();autoFit=false}}
+ function safeRange(a,b,minSpan,maxSpan){if(!Number.isFinite(a)||!Number.isFinite(b)||b&lt;=a)return [-1,1];let span=Math.max(minSpan,Math.min(maxSpan,b-a));let mid=(a+b)/2;if(!Number.isFinite(mid))mid=0;let lo=mid-span/2,hi=mid+span/2;const LIMIT=1e12;lo=Math.max(-LIMIT,Math.min(LIMIT,lo));hi=Math.max(-LIMIT,Math.min(LIMIT,hi));if(hi-lo&lt;minSpan){lo-=minSpan/2;hi+=minSpan/2}return [lo,hi]}
+  function zoomAt(cx,cy,f){manual();if(!Number.isFinite(f)||f&lt;=0)return;const fx=Math.min(1,Math.max(0,(cx-pl)/pw)),fy=Math.min(1,Math.max(0,1-(cy-pt)/ph)),ax=x0+fx*(x1-x0),ay=y0+fy*(y1-y0),nx=(x1-x0)*f,ny=(y1-y0)*f;[x0,x1]=safeRange(ax-fx*nx,ax-fx*nx+nx,.02,1e12);[y0,y1]=safeRange(ay-fy*ny,ay-fy*ny+ny,.02,1e6);dirty=true}
+ const pointers=new Map();let lastDist=0;const dist=()=&gt;{const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};cv.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{cv.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2)lastDist=dist();cv.style.cursor=&#x27;grabbing&#x27;});cv.addEventListener(&#x27;pointermove&#x27;,e=&gt;{const p=pointers.get(e.pointerId);if(!p)return;const ax=p.x,ay=p.y;p.x=e.clientX;p.y=e.clientY;if(pointers.size===1){manual();const dx=(p.x-ax)/pw*(x1-x0),dy=(p.y-ay)/ph*(y1-y0);[x0,x1]=safeRange(x0-dx,x1-dx,.02,1e12);[y0,y1]=safeRange(y0+dy,y1+dy,.02,1e6);dirty=true}else if(pointers.size===2){const [a,b]=[...pointers.values()],d=dist();if(d&gt;0&amp;&amp;lastDist&gt;0)zoomAt((a.x+b.x)/2,(a.y+b.y)/2,lastDist/d);lastDist=d}});function endPtr(e){pointers.delete(e.pointerId);if(!pointers.size)cv.style.cursor=&#x27;crosshair&#x27;}cv.addEventListener(&#x27;pointerup&#x27;,endPtr);cv.addEventListener(&#x27;pointercancel&#x27;,endPtr);cv.addEventListener(&#x27;wheel&#x27;,e=&gt;{e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?Math.max(1,H):1;const delta=Math.max(-240,Math.min(240,e.deltaY*unit));zoomAt(e.clientX,e.clientY,Math.exp(delta*.00035))},{passive:false});cv.addEventListener(&#x27;dblclick&#x27;,()=&gt;{autoFit=true;dirty=true});
+ $(&#x27;start&#x27;).onclick=start;$(&#x27;stop&#x27;).onclick=()=&gt;{running=false};$(&#x27;clear&#x27;).onclick=clearAll;$(&#x27;cycleBtn&#x27;).onclick=startCycle;$(&#x27;num&#x27;).addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Enter&#x27;)start()});$(&#x27;speed&#x27;).oninput=()=&gt;$(&#x27;speedOut&#x27;).textContent=speed().toLocaleString(&#x27;pt-BR&#x27;)+&#x27; passos/s&#x27;;$(&#x27;hide&#x27;).onclick=()=&gt;{document.body.classList.add(&#x27;hidden&#x27;);geometry();dirty=true};$(&#x27;toggle&#x27;).onclick=()=&gt;{document.body.classList.remove(&#x27;hidden&#x27;);geometry();dirty=true};window.addEventListener(&#x27;resize&#x27;,resize);
+ resize();$(&#x27;speed&#x27;).oninput();updateStats();requestAnimationFrame(loop);
+})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;"></iframe></div>
+  <div class="texto extra">
+    <h3>A história da conjectura</h3>
+    <p>A conjectura é tradicionalmente associada ao matemático alemão Lothar Collatz e costuma ser datada de 1937. Também é conhecida como problema 3n + 1. Ela afirma que todo inteiro positivo, ao seguir as duas regras repetidamente, chega ao 1 e entra no ciclo 4, 2, 1. Essa afirmação geral continua sem demonstração matemática.</p>
+    <p>O número 27 leva 111 passos para chegar ao primeiro 1 e alcança o pico 9.232. Entre os números iniciais de 1 a 1.000.000, o 837.799 é o que exige mais passos: 524. Já o 704.511 é o que alcança o maior pico nesse intervalo: 56.991.483.520. Aqui, o número inicial é o passo zero; cada aplicação de uma das regras conta como um passo.</p>
+    <p>Em 2025, o matemático David Barina publicou uma verificação computacional da convergência para todos os números positivos abaixo de 2<sup>71</sup>. O projeto de verificação registra atualmente um limite ainda um pouco maior: 2075 × 2<sup>60</sup>, aproximadamente 2<sup>71,02</sup>. Isso significa que todos os números abaixo desse limite foram verificados computacionalmente, não que todos os inteiros positivos tenham sido testados. A conjectura continua sem prova geral.</p>
+    <p>Em um artigo divulgado em 2019 e publicado em 2022, Terence Tao provou que, para quase todos os inteiros positivos no sentido da densidade logarítmica, a trajetória atinge algum valor menor ou igual a f(n), para qualquer função f que tende ao infinito, por mais lentamente que cresça. É um resultado profundo, mas não demonstra que essas trajetórias chegam ao 1. “Quase todos” não significa “todos”.</p>
+    <p>Uma frase frequentemente atribuída a Paul Erdős resume a dificuldade do problema: “Mathematics may not be ready for such problems” (“A matemática talvez ainda não esteja pronta para problemas desse tipo”).</p>
+  </div>
+</section>
+
+<section class="jogo" id="fontes" style="--cor:var(--accent)">
+  <div class="texto extra">
+    <h2>Fontes e referências</h2>
+    <p>Referências consultadas para as explicações matemáticas, os dados históricos e os resultados científicos apresentados neste projeto.</p>
+    <div class="formula"><b>Triângulo de Sierpiński</b>
+      <p><a href="https://portal.mardi4nfdi.de/wiki/Sur_une_courbe_dont_tout_point_est_un_point_de_ramification." target="_blank" rel="noopener">Wacław Sierpiński, “Sur une courbe dont tout point est un point de ramification” (1915), registro bibliográfico MaRDI.</a></p>
+      <p><a href="https://mathworld.wolfram.com/IteratedFunctionSystem.html" target="_blank" rel="noopener">Wolfram MathWorld, “Iterated Function System”: atrator, contrações e jogo do caos.</a></p>
+      <p><a href="https://maths.anu.edu.au/news-events/mathematics-art/sierpinski-ceramic-triangle" target="_blank" rel="noopener">Australian National University, “Sierpinski Ceramic Triangle”: construção recursiva, jogo do caos e referências bibliográficas.</a></p>
+    </div>
+    <div class="formula"><b>Formiga de Langton</b>
+      <p><a href="https://doi.org/10.1016/0167-2789(86)90237-X" target="_blank" rel="noopener">Christopher G. Langton, “Studying Artificial Life with Cellular Automata”, Physica D, 22 (1986), 120–149.</a></p>
+      <p><a href="https://sprott.physics.wisc.edu/chaos/turmites.htm" target="_blank" rel="noopener">J. C. Sprott, “Turmites: Langton's Ant Generalized”: resumo histórico da rodovia e do resultado de Bunimovich e Troubetzkoy.</a></p>
+      <p><a href="https://www.sciencedirect.com/science/article/pii/S0166218X00003346" target="_blank" rel="noopener">A. Gajardo, A. Moreira e E. Goles, “Complexity of Langton's ant”, Discrete Applied Mathematics 117 (2002), 41–50.</a></p>
+      <p><a href="https://hexagonmath.org/pdf/2612.04270v1" target="_blank" rel="noopener">Benjamin Gundersen, “Langton’s Ant Need Not Build a Highway” (pré-publicação, 19 de dezembro de 2026).</a></p>
+      <p><a href="https://mathworld.wolfram.com/LangtonsAnt.html" target="_blank" rel="noopener">Wolfram MathWorld, “Langton's Ant”: regras, rodovia e atualização sobre a conjectura da rodovia.</a></p>
+    </div>
+    <div class="formula"><b>Conjectura de Collatz</b>
+      <p><a href="https://www2.ifsc.usp.br/portal-ifsc/a-conjectura-de-collatz/" target="_blank" rel="noopener">Instituto de Física de São Carlos, USP, “A Conjectura de Collatz: um problema insolúvel e perigoso” (2021): contextualização histórica e data tradicional de 1937.</a></p>
+      <p><a href="https://www.cambridge.org/core/journals/forum-of-mathematics-pi/article/almost-all-orbits-of-the-collatz-map-attain-almost-bounded-values/1008CC2DF91AF87F66D190C5E01C907F" target="_blank" rel="noopener">Terence Tao, “Almost all orbits of the Collatz map attain almost bounded values”, Forum of Mathematics, Pi 10 (2022), e12.</a></p>
+      <p><a href="https://pcbarina.fit.vut.cz/" target="_blank" rel="noopener">David Barina, “Convergence verification of the Collatz problem”: registro atualizado da verificação computacional.</a></p>
+      <p><a href="https://doi.org/10.1007/s11227-025-07337-0" target="_blank" rel="noopener">David Barina, “Improved verification limit for the convergence of the Collatz conjecture”, Journal of Supercomputing 81 (2025).</a></p>
+      <p><a href="https://www.cs.auckland.ac.nz/~cristian/collatzproblem.pdf" target="_blank" rel="noopener">Cristian S. Calude, “The Collatz Problem; the Halting Problem and Randomness” (2019): referência à frase atribuída a Paul Erdős.</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+  const testarEspiral = document.getElementById('testar-espiral');
+  const langtonFrame = document.getElementById('langton-game-frame');
+  testarEspiral.addEventListener('click', () => {
+    langtonFrame.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const carregarCaso = () => {
+      const simulador = langtonFrame.contentWindow;
+      if (simulador && typeof simulador.loadExpandingSpiralCase === 'function') {
+        simulador.loadExpandingSpiralCase();
+      }
+    };
+    if (langtonFrame.contentWindow && typeof langtonFrame.contentWindow.loadExpandingSpiralCase === 'function') {
+      carregarCaso();
+    } else {
+      langtonFrame.addEventListener('load', carregarCaso, { once: true });
+    }
+  });
+  const voltar = document.getElementById('voltar');
+  new IntersectionObserver(([e]) => voltar.classList.toggle('on', !e.isIntersecting), { threshold: 0.2 })
+    .observe(document.getElementById('inicio'));
+  voltar.onclick = () => document.getElementById('inicio').scrollIntoView();
+  const infoBtn = document.getElementById('informacoes-projeto');
+  const infoModal = document.getElementById('modal-projeto');
+  const closeInfo = document.getElementById('fechar-modal-projeto');
+  function closeProjectInfo(){ infoModal.classList.remove('aberto'); infoBtn.focus(); }
+  infoBtn.addEventListener('click', () => { infoModal.classList.add('aberto'); closeInfo.focus(); });
+  closeInfo.addEventListener('click', closeProjectInfo);
+  infoModal.addEventListener('click', e => { if (e.target === infoModal) closeProjectInfo(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && infoModal.classList.contains('aberto')) closeProjectInfo(); });
+</script>
+</body>
+</html>
